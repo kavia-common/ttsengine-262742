@@ -173,7 +173,7 @@ TTS_Error TTSClientPrivateCOMRPC::speak(uint32_t sessionId, SpeechData& data) {
     TextToSpeechServiceCOMRPC::Instance()->registerSpeechEventHandlers();
 
     m_lastSpeechId = 0;
-    if(!TextToSpeechServiceCOMRPC::Instance()->speak(data.text, m_lastSpeechId)) {
+    if(!TextToSpeechServiceCOMRPC::Instance()->speak(m_callsign, data.text, m_lastSpeechId)) {
         return TTS_FAIL;
     }
 

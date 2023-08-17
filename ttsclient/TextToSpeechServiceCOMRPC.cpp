@@ -294,7 +294,7 @@ bool  TextToSpeechServiceCOMRPC::enableTTS(bool &enable)
     return ret == Core::ERROR_NONE;
 }
 
-bool TextToSpeechServiceCOMRPC::speak(string &text,uint32_t &speechid)
+bool TextToSpeechServiceCOMRPC::speak(string &callsign, string &text, uint32_t &speechid)
 {
     uint32_t ret = Core::ERROR_NONE;
     Exchange::ITextToSpeech::TTSErrorDetail status;
@@ -303,7 +303,7 @@ bool TextToSpeechServiceCOMRPC::speak(string &text,uint32_t &speechid)
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
         return false;
     }
-    ret = m_remoteObject->Speak(text,speechid,status);
+    ret = m_remoteObject->Speak(callsign,text,speechid,status);
     return ret == Core::ERROR_NONE;
 }
 

@@ -197,7 +197,7 @@ public:
     bool getSpeechState(uint32_t &speechid,Exchange::ITextToSpeech::SpeechState &state);
     bool isEnabled(bool &enable);
     bool enableTTS(bool &enable);
-    bool speak(string &text,uint32_t &speechid);
+    bool speak(string &callsign,string &text,uint32_t &speechid);
     bool pause(uint32_t &speechid);
     bool resume(uint32_t &speechid);
     bool cancel(uint32_t &speechid);
