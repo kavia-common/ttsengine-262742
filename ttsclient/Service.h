@@ -44,7 +44,7 @@
 
 namespace TTSThunderClient {
 
-#define THUNDER_RPC_TIMEOUT 1000 /* milliseconds */
+#define THUNDER_RPC_TIMEOUT 5000 /* milliseconds */
 
 using namespace WPEFramework;
 
