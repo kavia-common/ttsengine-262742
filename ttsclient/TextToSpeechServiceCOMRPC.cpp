@@ -86,7 +86,9 @@ TextToSpeechServiceCOMRPC::TextToSpeechServiceCOMRPC()
     , m_notification(this)
     , m_worker(this)
 {
+#if ((THUNDER_VERSION_MAJOR == 2) || ((THUNDER_VERSION_MAJOR == 4) && (THUNDER_VERSION_MINOR == 2)))
     m_engine->Announcements(m_comChannel->Announcement());
+#endif
 }
 
 TextToSpeechServiceCOMRPC::~TextToSpeechServiceCOMRPC()
