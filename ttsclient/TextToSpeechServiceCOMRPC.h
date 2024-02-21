@@ -182,10 +182,10 @@ public:
     virtual ~TextToSpeechServiceCOMRPC();
 
     bool isActive(bool force=false);
-    void initialize(bool activateIfRequired = false);
+    void initialize(string callsign,bool activateIfRequired = false);
     void uninitialize();
     bool initialized();
-    void registerSpeechEventHandlers();
+    void registerSpeechEventHandlers(string callsign);
 
     void registerClient(Client *client);
     void unregisterClient(Client *client);
@@ -213,6 +213,7 @@ private:
     bool m_registeredSpeechEventHandlers;
     ClientList m_clients;
     std::mutex m_mutex;
+    string m_callsign;
 
     Core::ProxyType<RPC::InvokeServerType<1, 0, 4>> m_engine;
     Core::ProxyType<RPC::CommunicatorClient> m_comChannel;

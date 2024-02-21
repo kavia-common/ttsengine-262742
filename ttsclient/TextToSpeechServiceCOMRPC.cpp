@@ -101,7 +101,7 @@ bool TextToSpeechServiceCOMRPC::isActive(bool /*force*/)
     return initialized();
 }
 
-void TextToSpeechServiceCOMRPC::initialize(bool /*activateIfRequired*/)
+void TextToSpeechServiceCOMRPC::initialize(string callsign, bool /*activateIfRequired*/)
 {
     std::unique_lock<std::mutex> lock(m_mutex);
     if(initialized())
@@ -123,7 +123,7 @@ void TextToSpeechServiceCOMRPC::initialize(bool /*activateIfRequired*/)
     m_remoteObject->AddRef();
     m_initialized = true;
 
-    registerSpeechEventHandlers();
+    registerSpeechEventHandlers(callsign);
 
     for(ClientList::iterator it = m_clients.begin(); it != m_clients.end(); ++it)
         ((TextToSpeechServiceCOMRPC::Client*)(*it))->onTTSStateChange(false);
@@ -136,6 +136,7 @@ void TextToSpeechServiceCOMRPC::uninitialize()
     if(m_remoteObject) {
         if(m_registeredSpeechEventHandlers)
             m_remoteObject->Unregister(&m_notification);
+
         m_remoteObject->Release();
         m_remoteObject = nullptr;
     }
@@ -158,11 +159,13 @@ bool TextToSpeechServiceCOMRPC::initialized()
     return m_initialized;
 }
 
-void TextToSpeechServiceCOMRPC::registerSpeechEventHandlers()
+void TextToSpeechServiceCOMRPC::registerSpeechEventHandlers(string callsign)
 {
     if(!m_registeredSpeechEventHandlers && m_remoteObject) {
         m_registeredSpeechEventHandlers = true;
-        m_remoteObject->Register(&m_notification);
+        m_remoteObject->RegisterWithCallsign(callsign,&m_notification);
+        m_callsign = callsign;
+        TTSLOG_INFO("register for notification with callsign %s",callsign.c_str());
     }
 }
 
@@ -234,7 +237,7 @@ void TextToSpeechServiceCOMRPC::dispatchEventOnWorker(EventType event, const Jso
 bool TextToSpeechServiceCOMRPC::setConfiguration(Exchange::ITextToSpeech::Configuration &ttsconfig)
 {
     uint32_t ret = Core::ERROR_NONE;
-    initialize();
+    initialize(m_callsign);
     Exchange::ITextToSpeech::TTSErrorDetail status;
     if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
@@ -248,7 +251,7 @@ bool TextToSpeechServiceCOMRPC::setConfiguration(Exchange::ITextToSpeech::Config
 bool TextToSpeechServiceCOMRPC::getSpeechState(uint32_t &speechid,  Exchange::ITextToSpeech::SpeechState &state)
 {
     uint32_t ret = Core::ERROR_NONE;
-    initialize();
+    initialize(m_callsign);
     if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
         return false;
@@ -261,7 +264,7 @@ bool TextToSpeechServiceCOMRPC::isSpeaking(uint32_t &speechid,bool &isspeaking)
 {
     uint32_t ret = Core::ERROR_NONE;
     Exchange::ITextToSpeech::SpeechState istate;
-    initialize();
+    initialize(m_callsign);
     if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
         return false;
@@ -274,7 +277,7 @@ bool TextToSpeechServiceCOMRPC::isSpeaking(uint32_t &speechid,bool &isspeaking)
 bool  TextToSpeechServiceCOMRPC::isEnabled(bool &enable)
 {
     uint32_t ret = Core::ERROR_NONE;
-    initialize();
+    initialize(m_callsign);
     if(!isActive()) {
        TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
        return false;
@@ -286,7 +289,7 @@ bool  TextToSpeechServiceCOMRPC::isEnabled(bool &enable)
 bool  TextToSpeechServiceCOMRPC::enableTTS(bool &enable)
 {
     uint32_t ret = Core::ERROR_NONE;
-    initialize();
+    initialize(m_callsign);
     const bool update = enable;
     if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
@@ -300,7 +303,7 @@ bool TextToSpeechServiceCOMRPC::speak(string &callsign, string &text, uint32_t &
 {
     uint32_t ret = Core::ERROR_NONE;
     Exchange::ITextToSpeech::TTSErrorDetail status;
-    initialize();
+    initialize(m_callsign);
     if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
         return false;
@@ -313,7 +316,7 @@ bool TextToSpeechServiceCOMRPC::pause(uint32_t &speechid)
 {
     uint32_t ret = Core::ERROR_NONE;
     Exchange::ITextToSpeech::TTSErrorDetail status;
-    initialize();
+    initialize(m_callsign);
     if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
         return false;
@@ -326,7 +329,7 @@ bool TextToSpeechServiceCOMRPC::resume(uint32_t &speechid)
 {
     uint32_t ret = Core::ERROR_NONE;
     Exchange::ITextToSpeech::TTSErrorDetail status;
-    initialize();
+    initialize(m_callsign);
      if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
         return false;
@@ -338,7 +341,7 @@ bool TextToSpeechServiceCOMRPC::resume(uint32_t &speechid)
 bool TextToSpeechServiceCOMRPC::cancel(uint32_t &speechid)
 {
     uint32_t ret = Core::ERROR_NONE;
-    initialize();
+    initialize(m_callsign);
     if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
         return false;
@@ -350,7 +353,7 @@ bool TextToSpeechServiceCOMRPC::cancel(uint32_t &speechid)
 bool TextToSpeechServiceCOMRPC::getConfiguration(Exchange::ITextToSpeech::Configuration &ttsconfig)
 {
     uint32_t ret = Core::ERROR_NONE;
-    initialize();
+    initialize(m_callsign);
     if(!isActive()) {
         TTSLOG_ERROR("Callsign \"%s\" is not active (or) COM channel is couldn't be opened", TEXTTOSPEECH_CALLSIGN);
         return false;

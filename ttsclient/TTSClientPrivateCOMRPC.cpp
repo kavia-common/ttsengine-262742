@@ -51,9 +51,6 @@ TTSClientPrivateCOMRPC::TTSClientPrivateCOMRPC(TTSConnectionCallback *callback, 
     m_lastSpeechId(0),
     m_appId(0),
     m_firstQuery(true) {
-    TextToSpeechServiceCOMRPC::Instance()->initialize();
-    TextToSpeechServiceCOMRPC::Instance()->registerClient(this);
-
     if (Core::SystemInfo::GetEnvironment(_T("CLIENT_IDENTIFIER"), m_callsign) == true) {
         std::string::size_type pos =  m_callsign.find(',');
         if (pos != std::string::npos)
@@ -61,6 +58,9 @@ TTSClientPrivateCOMRPC::TTSClientPrivateCOMRPC(TTSConnectionCallback *callback, 
             m_callsign.erase(pos,std::string::npos);
         }
     }
+
+    TextToSpeechServiceCOMRPC::Instance()->initialize(m_callsign);
+    TextToSpeechServiceCOMRPC::Instance()->registerClient(this);
 
     if(TextToSpeechServiceCOMRPC::Instance()->isActive() && m_connectionCallback)
         m_connectionCallback->onTTSServerConnected();
@@ -170,7 +170,7 @@ TTS_Error TTSClientPrivateCOMRPC::speak(uint32_t sessionId, SpeechData& data) {
         return TTS_NOT_ENABLED;
     }
 
-    TextToSpeechServiceCOMRPC::Instance()->registerSpeechEventHandlers();
+    TextToSpeechServiceCOMRPC::Instance()->registerSpeechEventHandlers(m_callsign);
 
     m_lastSpeechId = 0;
     if(!TextToSpeechServiceCOMRPC::Instance()->speak(m_callsign, data.text, m_lastSpeechId)) {
