@@ -165,11 +165,6 @@ TTS_Error TTSClientPrivateCOMRPC::speak(uint32_t sessionId, SpeechData& data) {
     CHECK_CONNECTION_RETURN_ON_FAIL(TTS_FAIL);
     UNUSED(sessionId);
 
-    if(!m_ttsEnabled) {
-        TTSLOG_ERROR("TTS is disabled, can't speak");
-        return TTS_NOT_ENABLED;
-    }
-
     TextToSpeechServiceCOMRPC::Instance()->registerSpeechEventHandlers(m_callsign);
 
     m_lastSpeechId = 0;
