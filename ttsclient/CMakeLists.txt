@@ -27,6 +27,11 @@ set(TextToSpeechServiceClient_SOURCES
         Service.cpp
         ../common/logger.cpp
    )
+
+if(TTS_DEFAULT_BACKEND STREQUAL "firebolt")
+    list(APPEND TextToSpeechServiceClient_SOURCES TextToSpeechServiceFirebolt.cpp)
+endif()
+
 add_library(TextToSpeechServiceClient SHARED ${TextToSpeechServiceClient_SOURCES})
 
 # Build TTS Service Client library
@@ -38,6 +43,12 @@ set(TTSClient_SOURCES
         ../common/rt_msg_dispatcher.cpp
         ../common/glib_utils.cpp
    )
+
+if(TTS_DEFAULT_BACKEND STREQUAL "firebolt")
+    add_definitions(-DTTS_DEFAULT_BACKEND_FIREBOLT)
+    list(APPEND TTSClient_SOURCES TTSClientPrivateFirebolt.cpp)
+endif()
+
 add_library(TTSClient SHARED ${TTSClient_SOURCES})
 
 target_include_directories(TextToSpeechServiceClient PUBLIC ${WPEFRAMEWORK_PLUGINS_INCLUDE_DIRS})
@@ -51,11 +62,20 @@ if(TTS_DEFAULT_BACKEND)
     add_definitions(-DTTS_DEFAULT_BACKEND="${TTS_DEFAULT_BACKEND}")
 endif()
 
-target_link_libraries(TextToSpeechServiceClient PUBLIC
+if(TTS_DEFAULT_BACKEND STREQUAL "firebolt")
+    target_link_libraries(TextToSpeechServiceClient PUBLIC
+        ${WPEFRAMEWORK_PLUGINS_LIBRARIES}
+        ${WPEFRAMEWORK_SECURITYUTIL_LIBRARIES}
+        -lpthread
+        FireboltSDK
+    )
+else()
+    target_link_libraries(TextToSpeechServiceClient PUBLIC
         ${WPEFRAMEWORK_PLUGINS_LIBRARIES}
         ${WPEFRAMEWORK_SECURITYUTIL_LIBRARIES}
         -lpthread
     )
+endif()
 
 target_link_libraries(TTSClient PUBLIC
         ${GLIB_LIBRARIES}

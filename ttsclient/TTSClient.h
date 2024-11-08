@@ -92,7 +92,10 @@ public:
     enum Backend {
         COM,
         JSON,
-        RTREMOTE
+        RTREMOTE,
+        #ifdef TTS_DEFAULT_BACKEND_FIREBOLT
+        FIREBOLT
+        #endif        
     };
 
     static TTSClient *create(TTSConnectionCallback *connCallback, bool discardRtDispatching=false);

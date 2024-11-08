@@ -20,6 +20,9 @@
 #include "TTSClientPrivateCOMRPC.h"
 #include "TTSClientPrivateJsonRPC.h"
 #include "TTSClientPrivateRtRemote.h"
+#ifdef TTS_DEFAULT_BACKEND_FIREBOLT
+#include "TTSClientPrivateFirebolt.h"
+#endif
 #include "logger.h"
 #include <mutex>
 
@@ -38,6 +41,9 @@ namespace TTS {
 TTSClient::Backend getTTSBackend() {
     static const char *kCOMRPC = "comrpc";
     static const char *kJSONRPC = "jsonrpc";
+    #ifdef TTS_DEFAULT_BACKEND_FIREBOLT
+    static const char *kFIREBOLT = "firebolt";
+    #endif
 
     static const char *backendEnv = getenv("TTS_CLIENT_BACKEND");
     static const char *thunderClientEnv = getenv("TTS_USE_THUNDER_CLIENT"); // will go away eventually
@@ -59,6 +65,10 @@ TTSClient::Backend getTTSBackend() {
             backend = TTSClient::COM;
         else if(strncasecmp(backendConfig, kJSONRPC, strlen(kJSONRPC)) == 0)
             backend = TTSClient::JSON;
+        #ifdef TTS_DEFAULT_BACKEND_FIREBOLT
+        else if (strncasecmp(backendConfig, kFIREBOLT, strlen(kFIREBOLT)) == 0)
+            backend = TTSClient::FIREBOLT;
+        #endif
     }
 
     if(thunderClientEnv)
@@ -99,6 +109,12 @@ TTSClient::TTSClient(Backend backend, TTSConnectionCallback *callback, bool disc
             TTSLOG_INFO("TTSClient is using rtRemote");
             m_priv = new TTSClientPrivateRtRemote(callback, discardRtDispatching);
             break;
+#ifdef TTS_DEFAULT_BACKEND_FIREBOLT
+	case FIREBOLT:
+	    TTSLOG_INFO("TTSClient is using FIREBOLT");
+	    m_priv = new TTSClientPrivateFirebolt(callback, discardRtDispatching);
+	    break;
+#endif
     }
 }
 

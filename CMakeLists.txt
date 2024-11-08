@@ -36,7 +36,7 @@ else()
   list(APPEND RT_LIBS "-lrtRemote -lrtCore")
 endif()
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++1y -Wall -Wextra -Werror -Wno-attributes -g -fpermissive -DRT_PLATFORM_LINUX -fPIC")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17 -Wall -Wextra -Werror -Wno-attributes -g -fpermissive -DRT_PLATFORM_LINUX -fPIC")
 
 include_directories(./common/)
 
