@@ -75,6 +75,7 @@ bool TextToSpeechServiceFirebolt::createFireboltInstance(const std::string& url)
             },\
             \"wsUrl\": " +  url + "}";
     isConnected = false;
+    TTSLOG_INFO("createFireboltInstance url: %s -- config : %s",url.c_str(),config.c_str());
     Firebolt::Error errorInitialize = Firebolt::IFireboltAccessor::Instance().Initialize(config);
     Firebolt::Error errorConnect = Firebolt::IFireboltAccessor::Instance().Connect(connectionChanged);
     if(errorInitialize == Firebolt::Error::None && errorConnect == Firebolt::Error::None)
