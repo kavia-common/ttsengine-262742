@@ -77,6 +77,33 @@ TTSClient::Backend getTTSBackend() {
     return backend;
 }
 
+bool isBackendValid(TTSClient::Backend backend)
+{
+    bool result = true;
+    switch (backend)
+    {
+    case TTSClient::RTREMOTE:
+        result = isProgramRunning(TTS_ENGINE_PROGRAM_NAME);
+        break;
+#ifdef TTS_DEFAULT_BACKEND_FIREBOLT
+    case TTSClient::FIREBOLT:
+        {
+            const char *fireboltEndpoint = std::getenv("FIREBOLT_ENDPOINT");
+            result = (!fireboltEndpoint) ?  false : true;
+        }
+        break;
+#endif
+    case TTSClient::COM:
+        break;
+    case TTSClient::JSON:
+        break;
+    default:
+        break;
+    }
+
+    return result;
+}
+
 TTSClient *TTSClient::create(TTSConnectionCallback *callback, bool discardRtDispatching)
 {
     static std::mutex mutex;
@@ -84,11 +111,11 @@ TTSClient *TTSClient::create(TTSConnectionCallback *callback, bool discardRtDisp
 
     // Check if TTSEngine is running
     TTSClient::Backend backend = getTTSBackend();
-    if((backend == RTREMOTE) ? isProgramRunning(TTS_ENGINE_PROGRAM_NAME) : true) {
-        TTSLOG_INFO("TTSEngine is running");
+    if(isBackendValid(backend)) {
+        TTSLOG_INFO("TTSClient Backend is valid");
         return new TTSClient(backend, callback, discardRtDispatching);
     } else {
-        TTSLOG_ERROR("TTSEngine is not running, TTSClient can't be instantiated");
+        TTSLOG_ERROR("TTSClient Backend is not valid, TTSClient can't be instantiated");
         return NULL;
     }
 }
@@ -110,7 +137,7 @@ TTSClient::TTSClient(Backend backend, TTSConnectionCallback *callback, bool disc
             m_priv = new TTSClientPrivateRtRemote(callback, discardRtDispatching);
             break;
 #ifdef TTS_DEFAULT_BACKEND_FIREBOLT
-	case FIREBOLT:
+        case FIREBOLT:
 	    TTSLOG_INFO("TTSClient is using FIREBOLT");
 	    m_priv = new TTSClientPrivateFirebolt(callback, discardRtDispatching);
 	    break;
